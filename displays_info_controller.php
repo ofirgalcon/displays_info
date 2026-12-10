@@ -38,12 +38,7 @@ class Displays_info_controller extends Module_controller
 
         $obj = new View();
 
-        if (! $this->authorized()) {
-            $obj->view('json', array('msg' => 'Not authorized'));
-            return;
-        }
-        
-        $queryobj = new Displays_info_model();
+$queryobj = new Displays_info_model();
         
         $sql = "SELECT vendor, type, display_type, display_serial, manufactured, native, ui_resolution, current_resolution, color_depth, connection_type, online, main_display, display_asleep, retina, mirror, mirror_status, interlaced, rotation_supported, television, ambient_brightness, automatic_graphics_switching, virtual_device, edr_supported, edr_enabled, edr_limit,  dp_dpcd_version, dp_current_bandwidth, dp_current_lanes, dp_current_spread, dp_hdcp_capability, dp_max_bandwidth, dp_max_lanes, dp_max_spread, dynamic_range, dp_adapter_firmware_version, displays.timestamp, model, model_number, model_identifier, os_version, region_info, hardware_model 
                 FROM displays 
@@ -64,12 +59,7 @@ class Displays_info_controller extends Module_controller
     {
         $obj = new View();
 
-        if (! $this->authorized()) {
-            $obj->view('json', array('msg' => array('error' => 'Not authenticated')));
-            return;
-        }
-        
-        $dim = new Displays_info_model();
+$dim = new Displays_info_model();
         $obj->view('json', array('msg' => $dim->get_count($type)));
     }
 
@@ -80,12 +70,7 @@ class Displays_info_controller extends Module_controller
      **/
     public function get_type()
     {
-        if (! $this->authorized()) {
-            jsonView(['error' => 'Not authenticated']);
-            return;
-        }
-
-        $queryobj = new Displays_info_model();
+$queryobj = new Displays_info_model();
         $sql = "SELECT COUNT(CASE WHEN type = 0 THEN 1 END) AS count, '0' AS label
                 FROM displays
                 LEFT JOIN reportdata USING (serial_number)
@@ -116,12 +101,7 @@ class Displays_info_controller extends Module_controller
      **/
     public function get_native_resolution()
     {
-        if (! $this->authorized()) {
-            jsonView(['error' => 'Not authenticated']);
-            return;
-        }
-
-        $queryobj = new Displays_info_model();
+$queryobj = new Displays_info_model();
         $sql = "SELECT COUNT(*) AS count, native
                 FROM displays
                 LEFT JOIN reportdata USING (serial_number)
@@ -150,12 +130,7 @@ class Displays_info_controller extends Module_controller
      **/
     public function get_ui_resolution()
     {
-        if (! $this->authorized()) {
-            jsonView(['error' => 'Not authenticated']);
-            return;
-        }
-
-        $queryobj = new Displays_info_model();
+$queryobj = new Displays_info_model();
         $sql = "SELECT COUNT(*) AS count, ui_resolution
                 FROM displays
                 LEFT JOIN reportdata USING (serial_number)
@@ -184,12 +159,7 @@ class Displays_info_controller extends Module_controller
      **/
     public function get_vendor()
     {
-        if (! $this->authorized()) {
-            jsonView(['error' => 'Not authenticated']);
-            return;
-        }
-
-        // Vendor code to name lookup table (matches JavaScript display_vendors)
+// Vendor code to name lookup table (matches JavaScript display_vendors)
         // Vendor codes are EDID manufacturer IDs (hex values)
         // Reliable sources for vendor code verification:
         // - Linux Hardware EDID Repository: https://github.com/linuxhw/EDID
@@ -325,12 +295,7 @@ class Displays_info_controller extends Module_controller
      **/
     public function get_model()
     {
-        if (! $this->authorized()) {
-            jsonView(['error' => 'Not authenticated']);
-            return;
-        }
-
-        $queryobj = new Displays_info_model();
+$queryobj = new Displays_info_model();
         $sql = "SELECT COUNT(*) AS count, model
                 FROM displays
                 LEFT JOIN reportdata USING (serial_number)
@@ -359,12 +324,7 @@ class Displays_info_controller extends Module_controller
      **/
     public function get_online_status()
     {
-        if (! $this->authorized()) {
-            jsonView(['error' => 'Not authenticated']);
-            return;
-        }
-
-        $queryobj = new Displays_info_model();
+$queryobj = new Displays_info_model();
         $sql = "SELECT COUNT(CASE WHEN online = 1 THEN 1 END) AS count, '1' AS label
                 FROM displays
                 LEFT JOIN reportdata USING (serial_number)
