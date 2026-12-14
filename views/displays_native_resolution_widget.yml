@@ -1,0 +1,11 @@
+type: scrollbox
+widget_id: displays-native-resolution-widget
+api_url: /module/displays_info/get_native_resolution
+i18n_title: displays_info.nativeresolution
+i18n_tooltip: displays_info.tooltips.native_resolution
+icon: fa-expand
+listing_link: /show/listing/displays_info/displays
+search_key: native
+search_prefix: native_
+i18n_empty_result: displays_info.no_displays
+badge: count

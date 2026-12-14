@@ -1,7 +1,7 @@
 
 <div id="displays-tab"></div>
 
-<h2><i class="fa fa-desktop"></i> <span data-i18n="displays_info.displays"></span></h2>
+<h2 data-i18n="displays_info.displays"></h2>
 <div style="clear: both"></div>
 
 <!-- Sub-tabs for Online and Offline Displays -->

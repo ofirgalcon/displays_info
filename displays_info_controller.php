@@ -115,7 +115,9 @@ $queryobj = new Displays_info_model();
         $out = [];
         foreach ($queryobj->query($sql) as $obj) {
             if ("$obj->count" !== "0") {
-                $obj->native = $obj->native ? $obj->native : 'Unknown';
+                // Compact spaces so YAML scrollbox search_prefix hashes stay single-term.
+                $native = $obj->native ? preg_replace('/\s+/', '', $obj->native) : 'Unknown';
+                $obj->native = $native;
                 $out[] = $obj;
             }
         }
