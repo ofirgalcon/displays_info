@@ -88,23 +88,17 @@ $(document).on('appReady', function(){
                         else if(prop == 'type' && d[prop] == 0){
                            rows = rows + '<tr><th>'+i18n.t('displays_info.'+prop)+'</th><td>'+i18n.t('displays_info.internal')+'</td></tr>';
                         }
-                        else if((prop == 'main_display' || prop == 'online' || prop == 'interlaced' || prop == 'television' || prop == 'display_asleep' || prop == 'ambient_brightness' || prop == 'retina' || prop == 'edr_enabled' || prop == 'dp_hdcp_capability' || prop == 'virtual_device') && d[prop] == 1){
-                           rows = rows + '<tr><th>'+i18n.t('displays_info.'+prop)+'</th><td><span class="label label-success">'+i18n.t('yes')+'</span></td></tr>';
+                        else if((prop == 'main_display' || prop == 'mirror' || prop == 'online' || prop == 'interlaced' || prop == 'television' || prop == 'display_asleep' || prop == 'ambient_brightness' || prop == 'retina' || prop == 'edr_enabled' || prop == 'dp_hdcp_capability' || prop == 'virtual_device') && d[prop] == 1){
+                           rows = rows + '<tr><th>'+i18n.t('displays_info.'+prop)+'</th><td>'+i18n.t('yes')+'</td></tr>';
                         }
-                        else if((prop == 'main_display' || prop == 'online' || prop == 'interlaced' || prop == 'television' || prop == 'display_asleep' || prop == 'ambient_brightness' || prop == 'retina' || prop == 'edr_enabled' || prop == 'dp_hdcp_capability' || prop == 'virtual_device') && d[prop] == 0){
-                           rows = rows + '<tr><th>'+i18n.t('displays_info.'+prop)+'</th><td><span class="label label-danger">'+i18n.t('no')+'</span></td></tr>';
-                        }
-                        else if(prop == 'mirror' && d[prop] == 1){
-                           rows = rows + '<tr><th>'+i18n.t('displays_info.'+prop)+'</th><td><span class="label label-danger">'+i18n.t('yes')+'</span></td></tr>';
-                        }
-                        else if(prop == 'mirror' && d[prop] == 0){
-                           rows = rows + '<tr><th>'+i18n.t('displays_info.'+prop)+'</th><td><span class="label label-success">'+i18n.t('no')+'</span></td></tr>';
+                        else if((prop == 'main_display' || prop == 'mirror' || prop == 'online' || prop == 'interlaced' || prop == 'television' || prop == 'display_asleep' || prop == 'ambient_brightness' || prop == 'retina' || prop == 'edr_enabled' || prop == 'dp_hdcp_capability' || prop == 'virtual_device') && d[prop] == 0){
+                           rows = rows + '<tr><th>'+i18n.t('displays_info.'+prop)+'</th><td>'+i18n.t('no')+'</td></tr>';
                         }
                         else if((prop == 'rotation_supported' || prop == 'automatic_graphics_switching' || prop == 'edr_supported') && d[prop] == 1){
-                           rows = rows + '<tr><th>'+i18n.t('displays_info.'+prop)+'</th><td><span class="label label-success">'+i18n.t('displays_info.supported')+'</span></td></tr>';
+                           rows = rows + '<tr><th>'+i18n.t('displays_info.'+prop)+'</th><td>'+i18n.t('displays_info.supported')+'</td></tr>';
                         }
                         else if((prop == 'rotation_supported' || prop == 'automatic_graphics_switching' || prop == 'edr_supported') && d[prop] == 0){
-                           rows = rows + '<tr><th>'+i18n.t('displays_info.'+prop)+'</th><td><span class="label label-danger">'+i18n.t('displays_info.not_supported')+'</span></td></tr>';
+                           rows = rows + '<tr><th>'+i18n.t('displays_info.'+prop)+'</th><td>'+i18n.t('displays_info.not_supported')+'</td></tr>';
                         }
                         else if(prop == 'vendor'){
                            rows = rows + '<tr><th>'+i18n.t('displays_info.vendor')+'</th><td>'+(display_vendors[d[prop]] || d[prop])+'</td></tr>';
