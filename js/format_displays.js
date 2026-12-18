@@ -155,45 +155,24 @@ var vendorFilter = function(colNumber, d){
 }
 
 var uiResolutionFilter = function(colNumber, d){
-    var searchValue = d.search.value.trim();
-    // Only apply if search value looks like a resolution (contains 'x' and numbers)
-    if(searchValue && /^\d+x\d+/.test(searchValue)) {
-        // Tablequery: % triggers LIKE (matches "2560 x 1440" or "2560x1440")
+    // UI widget hashes keep spaces (e.g. "2560 x 1440"); compact 2560x1440 is for native.
+    var searchValue = String(d.search.value || '').trim().replace(/^"|"$/g, '');
+    if(searchValue && /^\d+\s+x\s+\d+/i.test(searchValue)) {
         var match = searchValue.match(/(\d+)\s*x\s*(\d+)/i);
+        // Tablequery: % triggers LIKE (matches spaced or compact DB values)
         d.columns[colNumber].search.value = match ? (match[1] + '%' + match[2]) : searchValue;
         d.search.value = '';
     }
 }
 
 var nativeResolutionFilter = function(colNumber, d){
-    var searchValue = d.search.value.trim();
-    if(!searchValue) return; // Don't interfere with empty searches
-    
-    // ONLY process if search has native_ prefix - don't intercept normal searches
-    // This ensures normal searches work across all columns
-    if(/^native_/.test(searchValue)) {
-        // Extract resolution; accept native_2560x1440, native_2560_1440, native_2560 x 1440
-        var resolution = searchValue.replace(/^native_/, '').trim();
-        var match = resolution.match(/(\d+)\s*[x_]\s*(\d+)/i);
-        // % → LIKE so spaced and compact DB values both match
-        d.columns[colNumber].search.value = match ? (match[1] + '%' + match[2]) : resolution.replace(/\s+/g, 'x');
-        // Clear global search to prevent matching other columns
+    // Native widget API compacts to 2560x1440 (no spaces) for single-term listing hashes.
+    var searchValue = String(d.search.value || '').trim().replace(/^"|"$/g, '');
+    if(searchValue && /^\d+x\d+$/i.test(searchValue)) {
+        var match = searchValue.match(/^(\d+)x(\d+)$/i);
+        d.columns[colNumber].search.value = match[1] + '%' + match[2];
         d.search.value = '';
-        // Explicitly clear search on other resolution columns to prevent cross-matching
-        $.each(d.columns, function(index, column) {
-            if(index !== colNumber && column.name) {
-                // Clear search on current_resolution and ui_resolution columns if they exist
-                if(column.name === 'displays.current_resolution' || column.name === 'displays.ui_resolution') {
-                    column.search.value = '';
-                }
-            }
-        });
-        return; // Exit early to prevent further processing
     }
-    
-    // REMOVED: Direct resolution pattern matching (e.g., "2560x1440")
-    // This was interfering with normal searches. Only process native_ prefixed searches.
-    // Normal searches should search all columns by default.
 }
 
 // Lookup table for display vendors
@@ -300,174 +279,3 @@ var display_vendors = {
     "4d79": "Eizo*",
     "5e74": "Eizo*"
 }
-
-// Widget now generates links with native_ prefix, so no modification needed
-
-// Override data function to handle native_ hash format
-// This ensures native resolution searches only match the native column
-$(document).on('appReady', function(e, lang) {
-    // Only run on displays_info listing pages (not on client detail tabs)
-    if(window.location.pathname.indexOf('/show/listing/displays_info/') === -1 || 
-       window.location.pathname.indexOf('/clients/detail/') !== -1) {
-        return;
-    }
-    
-    // Wait for DataTable to be initialized, then hook into the data function
-    setTimeout(function() {
-        try {
-            // Check if DataTable exists and is actually a DataTable instance
-            var $table = $('.table');
-            if($table.length === 0) {
-                return;
-            }
-            
-            // Check if it's actually a DataTable (not just a regular HTML table)
-            var oTable = null;
-            try {
-                oTable = $table.DataTable();
-            } catch(e) {
-                // Not a DataTable, skip
-                return;
-            }
-            
-            if(!oTable) {
-                return;
-            }
-            
-            // Get settings safely - check if it exists first
-            var settings = null;
-            try {
-                if(oTable.settings && typeof oTable.settings === 'function') {
-                    var settingsArray = oTable.settings();
-                    if(settingsArray && settingsArray.length > 0) {
-                        settings = settingsArray[0];
-                    }
-                }
-            } catch(e) {
-                // Settings not accessible yet, skip
-                return;
-            }
-            
-            if(!settings || !settings.ajax || typeof settings.ajax !== 'object') {
-                return;
-            }
-            
-            var ajaxSettings = settings.ajax;
-            // Check if data function exists and is a function before accessing
-            if(!ajaxSettings || typeof ajaxSettings.data !== 'function') {
-                return;
-            }
-            var originalDataFunction = ajaxSettings.data;
-            
-            // Override data function to handle native_ hash format
-            // Store reference to original function to preserve DataTables context
-            var originalDataFunctionBound = originalDataFunction;
-            
-            ajaxSettings.data = function(d) {
-                // First, call the original function to preserve all existing behavior
-                // Use settings as context (not ajaxSettings) to match DataTables expectations
-                var result = d;
-                try {
-                    if(originalDataFunctionBound && typeof originalDataFunctionBound === 'function') {
-                        // Call with settings as context (DataTables expects this)
-                        result = originalDataFunctionBound.call(settings, d);
-                        // If original function doesn't return anything, use d
-                        if(result === undefined || result === null) {
-                            result = d;
-                        }
-                    }
-                } catch(e) {
-                    // If original function fails, use d as-is and continue
-                    result = d;
-                }
-                
-                // Now handle native_ prefix searches
-                // Only process if we have valid data structure
-                if(result && typeof result === 'object' && result.columns && Array.isArray(result.columns)) {
-                    if(result.search && result.search.value) {
-                        var searchValue = String(result.search.value).trim();
-                        
-                        if(/^native_/.test(searchValue)) {
-                            var resolution = searchValue.replace(/^native_/, '').trim();
-                            var match = resolution.match(/(\d+)\s*x\s*(\d+)/i);
-                            
-                            if(match) {
-                                resolution = match[1] + '%' + match[2];
-                            } else {
-                                resolution = resolution.replace(/\s+/g, 'x');
-                            }
-                            
-                            // Find native column and set search
-                            for(var idx = 0; idx < result.columns.length; idx++) {
-                                var column = result.columns[idx];
-                                if(!column || !column.name) continue;
-                                
-                                if(column.name === 'displays.native' || 
-                                   (column.name.indexOf('native') !== -1 && column.name.indexOf('displays') !== -1)) {
-                                    if(!column.search) column.search = {};
-                                    column.search.value = resolution;
-                                    break;
-                                }
-                            }
-                            
-                            // Clear global search
-                            if(result.search) {
-                                result.search.value = '';
-                            }
-                        }
-                    }
-                }
-                
-                return result;
-            };
-        } catch(err) {
-            // Silently fail - don't break the page if we can't hook in
-            console.error('Error setting up displays_info data override:', err);
-        }
-        
-        // Function to process hash and trigger search
-        var processHash = function() {
-            if(!window.location.hash || !window.location.hash.substring(1)) {
-                return;
-            }
-            
-            var hash = decodeURIComponent(window.location.hash.substring(1));
-            
-            // If hash is a resolution pattern without native_ prefix, add it
-            if(/^\d+[\sx]\d+/.test(hash) && !/^native_/.test(hash)) {
-                hash = 'native_' + hash;
-                window.location.hash = hash;
-            }
-            
-            // Wait for DataTable to be ready, then set search and trigger
-            var trySearch = function(attempts) {
-                attempts = attempts || 0;
-                if(attempts > 10) return;
-                
-                try {
-                    var oTable = $('.table').DataTable();
-                    if(!oTable) {
-                        setTimeout(function() { trySearch(attempts + 1); }, 100);
-                        return;
-                    }
-                    
-                    var searchInput = $('.dataTables_filter input');
-                    if(searchInput.length > 0) {
-                        searchInput.val(hash);
-                        oTable.search(hash).draw();
-                    }
-                } catch(e) {
-                    setTimeout(function() { trySearch(attempts + 1); }, 100);
-                }
-            };
-            
-            trySearch();
-        };
-        
-        // Handle hash-based searches from widget clicks on initial load
-        setTimeout(processHash, 300);
-        
-        // Also listen for hash changes (when clicking widget links)
-        $(window).on('hashchange', processHash);
-    }, 300);
-});

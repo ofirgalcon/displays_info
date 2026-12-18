@@ -26,6 +26,10 @@ table:
     formatter: manufacturedFormat
   - column: displays.native
     i18n_header: displays_info.nativeresolution
+    filter: nativeResolutionFilter
+  - column: displays.ui_resolution
+    i18n_header: displays_info.ui_resolution
+    filter: uiResolutionFilter
   - column: displays.current_resolution
     i18n_header: displays_info.current_resolution
   - column: displays.online
