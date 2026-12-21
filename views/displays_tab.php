@@ -18,10 +18,10 @@
     </style>
     <ul class="nav nav-tabs">
         <li class="active">
-            <a data-toggle="tab" data-target="#displays-online-subtab" title="View currently connected displays"><span data-i18n="displays_info.online"></span></a>
+            <a data-toggle="tab" data-target="#displays-online-subtab"><span data-i18n="displays_info.online"></span></a>
         </li>
         <li>
-            <a data-toggle="tab" data-target="#displays-offline-subtab" title="View previously connected displays"><span data-i18n="displays_info.offline"></span></a>
+            <a data-toggle="tab" data-target="#displays-offline-subtab"><span data-i18n="displays_info.offline"></span></a>
         </li>
     </ul>
     <div class="tab-content" style="margin-top: 15px;">

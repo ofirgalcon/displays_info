@@ -1,4 +1,4 @@
-i18n_title: displays_info.displays
+i18n_title: displays_info.reporttitle
 js_link: module/displays_info/js/format_displays
 not_null_column: displays.vendor
 table:
